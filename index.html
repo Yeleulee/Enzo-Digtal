@@ -1921,8 +1921,35 @@
         document.addEventListener('DOMContentLoaded', () => {
             // Initialize Telegram Mini App when opened inside Telegram
             if (window.Telegram?.WebApp) {
-                window.Telegram.WebApp.ready();
-                window.Telegram.WebApp.expand();
+                try {
+                    window.Telegram.WebApp.ready();
+                    window.Telegram.WebApp.expand();
+                    
+                    // Safely access user data with null checks
+                    const tgUser = window.Telegram.WebApp.initDataUnsafe?.user;
+                    
+                    if (tgUser) {
+                        // User is authenticated via Telegram
+                        const userName = tgUser.first_name || tgUser.username || '';
+                        const userFullName = tgUser.first_name && tgUser.last_name 
+                            ? `${tgUser.first_name} ${tgUser.last_name}` 
+                            : (tgUser.first_name || tgUser.username || 'User');
+                        
+                        console.log('✅ Telegram user authenticated:', userFullName);
+                        
+                        // Auto-fill username in order form if exists
+                        const usernameField = document.getElementById('telegramUsername');
+                        if (usernameField && tgUser.username) {
+                            usernameField.value = '@' + tgUser.username;
+                        }
+                    } else {
+                        // User data not available (opened outside Telegram or not authorized)
+                        console.log('ℹ️ Telegram user data not available - app opened in browser');
+                    }
+                } catch (error) {
+                    console.error('⚠️ Error initializing Telegram WebApp:', error);
+                    // Continue gracefully even if Telegram fails
+                }
             }
 
             document.body.style.opacity = '0';
